@@ -251,14 +251,14 @@ dialog::backdrop{background:rgba(11,31,58,.55)}
 <section class="view" id="v-admin">
   <div class="page-head"><span class="en">ADMIN</span><h1>事務局管理</h1>
     <p>学生・企業の審査と、支援相談の案件管理を行います。</p></div>
-  <div style="margin-bottom:14px"><button class="btn btn-sm" id="adminReload">最新に更新</button></div>
   <div class="tabs">
     <button class="tab active" data-atab="a-students">学生審査</button>
     <button class="tab" data-atab="a-companies">企業審査</button>
     <button class="tab" data-atab="a-inquiries">支援相談</button>
+    <button class="btn btn-sm" id="adminReload" style="margin-left:auto">最新に更新</button>
   </div>
-  <div id="a-students"><table class="admin-table"><thead><tr><th>学生</th><th>区分</th><th>競技</th><th>保護者同意</th><th>ステータス</th></tr></thead><tbody id="adminStudents"></tbody></table></div>
-  <div id="a-companies" style="display:none"><table class="admin-table"><thead><tr><th>企業</th><th>担当者</th><th>想定支援額</th><th>ステータス</th></tr></thead><tbody id="adminCompanies"></tbody></table></div>
+  <div id="a-students"><table class="admin-table"><thead><tr><th>学生</th><th>区分</th><th>競技</th><th>連絡先</th><th>保護者同意</th><th>ステータス</th></tr></thead><tbody id="adminStudents"></tbody></table></div>
+  <div id="a-companies" style="display:none"><table class="admin-table"><thead><tr><th>企業</th><th>担当者</th><th>連絡先</th><th>想定支援額</th><th>ステータス</th></tr></thead><tbody id="adminCompanies"></tbody></table></div>
   <div id="a-inquiries" style="display:none"><table class="admin-table"><thead><tr><th>受付</th><th>企業</th><th>学生</th><th>想定支援額</th><th>メッセージ</th><th>ステータス</th></tr></thead><tbody id="adminInquiries"></tbody></table></div>
 </section>
 
@@ -307,8 +307,8 @@ dialog::backdrop{background:rgba(11,31,58,.55)}
    下の CONFIG にSupabaseの接続情報を設定してください（手順書§3）
 ============================================================ */
 const CONFIG = {
-  SUPABASE_URL: "",       // 例: "https://xxxxx.supabase.co"
-  SUPABASE_ANON_KEY: ""   // Project Settings > API > anon public
+  SUPABASE_URL: "https://klsyhucvlfuoprgiorgw.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_7R6Sob1qnfsAXxV7LxND4Q_gmb7LSZs"  // Project Settings > API Keys > Publishable key（公開してよいキー）
 };
 
 const SPORTS=["陸上競技","競泳","サッカー","バスケットボール","バレーボール","テニス","バドミントン","卓球","柔道","剣道","レスリング","ウエイトリフティング","体操","ラグビー","ハンドボール","自転車","ボート","フェンシング","アーチェリー","スキー・スノーボード","スケート","ゴルフ","陸上ホッケー","空手","ボクシング","トライアスロン","クライミング","その他"];
@@ -607,26 +607,37 @@ const ST_IQ={new:"新規",meeting:"面談調整",nego:"条件すり合わせ",co
 const CONSENT={na:"—",waiting:"確認待ち",verified:"確認済み"};
 function selHtml(map,cur,fn,id){return `<select class="status-sel" onchange="${fn}(${id},this.value)">${Object.entries(map).map(([k,v])=>`<option value="${k}" ${k===cur?"selected":""}>${v}</option>`).join("")}</select>`;}
 async function loadAdmin(){
-  const [{data:sts},{data:cos},{data:iqs}]=await Promise.all([
+  const [{data:sts},{data:cos},{data:iqs},{data:ems,error:emErr}]=await Promise.all([
     sb.from("students").select("*").order("created_at",{ascending:false}),
     sb.from("companies").select("*").order("created_at",{ascending:false}),
-    sb.from("inquiries").select("*").order("created_at",{ascending:false})
+    sb.from("inquiries").select("*").order("created_at",{ascending:false}),
+    sb.rpc("admin_user_emails")
   ]);
+  // 連絡先メール：RPC（auth.usersから運営にのみ開示）を優先し、行のemailカラムをフォールバックに
+  const emailMap=Object.fromEntries((ems||[]).map(e=>[e.user_id,e.email]));
+  const mail=(uid,fb)=>{
+    const e=emailMap[uid]||fb;
+    return e?`<a href="mailto:${esc(e)}" style="color:var(--lane);font-weight:700">${esc(e)}</a>`
+            :`<span style="color:var(--ink-soft)">${emErr?"—（admin_emails.sql 未実行）":"—"}</span>`;
+  };
   $("#adminStudents").innerHTML=(sts||[]).map(s=>`<tr>
-    <td><b>${esc(s.name)}</b><br><small style="color:var(--ink-soft)">${esc(s.school||"")}</small><br><small style="font-family:var(--mono);font-size:10.5px">${esc(s.email||"")}</small></td>
+    <td><b>${esc(s.name)}</b><br><small style="color:var(--ink-soft)">${esc(s.school||"")}</small></td>
     <td>${s.category==="hs"?"高校生":"18歳以上"}</td><td>${esc(s.sport)}</td>
+    <td style="font-size:12px">${mail(s.user_id,s.email)}</td>
     <td>${s.category==="hs"?selHtml(CONSENT,s.parent_consent,"setConsent",s.id):"—"}</td>
-    <td>${selHtml(ST_STU,s.status,"setStuStatus",s.id)}</td></tr>`).join("")||'<tr><td colspan="5">学生の登録はまだありません</td></tr>';
+    <td>${selHtml(ST_STU,s.status,"setStuStatus",s.id)}</td></tr>`).join("")||'<tr><td colspan="6">学生の登録はまだありません</td></tr>';
   $("#adminCompanies").innerHTML=(cos||[]).map(c=>`<tr>
-    <td><b>${esc(c.name)}</b><br><small style="color:var(--ink-soft)">${esc(c.industry||"")}</small><br><small style="font-family:var(--mono);font-size:10.5px">${esc(c.email||"")}</small></td>
-    <td>${esc(c.person||"")}</td><td>${esc(c.budget||"未定")}</td>
-    <td>${selHtml(ST_CO,c.status,"setCoStatus",c.id)}</td></tr>`).join("")||'<tr><td colspan="4">企業の登録はまだありません</td></tr>';
+    <td><b>${esc(c.name)}</b><br><small style="color:var(--ink-soft)">${esc(c.industry||"")}</small></td>
+    <td>${esc(c.person||"")}</td>
+    <td style="font-size:12px">${mail(c.user_id,c.email)}</td>
+    <td>${esc(c.budget||"未定")}</td>
+    <td>${selHtml(ST_CO,c.status,"setCoStatus",c.id)}</td></tr>`).join("")||'<tr><td colspan="5">企業の登録はまだありません</td></tr>';
   const stMap=Object.fromEntries((sts||[]).map(s=>[s.id,s]));
   const coMap=Object.fromEntries((cos||[]).map(c=>[c.user_id,c]));
   $("#adminInquiries").innerHTML=(iqs||[]).map(i=>{
     const st=stMap[i.student_id],co=coMap[i.company_user_id];
     return `<tr><td style="font-family:var(--mono);font-size:11px">${fmtTime(i.created_at)}</td>
-    <td><b>${co?esc(co.name):"—"}</b><br><small style="font-family:var(--mono);font-size:10.5px">${co?esc(co.email||""):""}</small></td><td>${st?esc(st.name):"—"}<br><small style="color:var(--ink-soft)">${st?esc(st.sport):""}</small><br><small style="font-family:var(--mono);font-size:10.5px">${st?esc(st.email||""):""}</small></td>
+    <td><b>${co?esc(co.name):"—"}</b><br><small style="font-size:11px">${mail(i.company_user_id,co?co.email:"")}</small></td><td>${st?esc(st.name):"—"}<br><small style="color:var(--ink-soft)">${st?esc(st.sport):""}</small><br><small style="font-size:11px">${st?mail(st.user_id,st.email):"—"}</small></td>
     <td>${esc(i.budget||"未定")}</td><td style="max-width:260px;font-size:12px;color:var(--ink-soft)">${esc(i.message||"—")}</td>
     <td>${selHtml(ST_IQ,i.status,"setIqStatus",i.id)}</td></tr>`;
   }).join("")||'<tr><td colspan="6">支援相談はまだありません</td></tr>';
