@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>コサポ｜学生アスリートと企業をつなぐ個人スポンサーマッチング</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;600&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0B1F3A;        /* 記録簿の紺 */
+  --ink-soft:#31456B;
+  --paper:#FAFBFD;
+  --line:#DDE3EE;
+  --gold:#F2B705;       /* メダルの金 */
+  --gold-deep:#C79000;
+  --lane:#1D5FD0;       /* レーンの青 */
+  --white:#FFFFFF;
+  --mono:'IBM Plex Mono',monospace;
+  --jp:'Zen Kaku Gothic New',sans-serif;
+  --disp:'Anton',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--jp);color:var(--ink);background:var(--paper);line-height:1.75;font-size:15.5px}
+img{max-width:100%}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.container{max-width:1080px;margin:0 auto;padding:0 24px}
+
+/* ---------- header ---------- */
+header{position:sticky;top:0;z-index:50;background:rgba(250,251,253,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{display:flex;align-items:baseline;gap:8px}
+.logo .mark{font-family:var(--disp);font-size:24px;letter-spacing:.04em}
+.logo .mark em{font-style:normal;color:var(--gold-deep)}
+.logo .sub{font-size:11px;color:var(--ink-soft)}
+.nav-links{display:flex;gap:26px;font-size:13.5px;font-weight:500}
+.nav-links a:hover{color:var(--lane)}
+.nav-cta{display:flex;gap:10px}
+.btn{display:inline-block;padding:10px 22px;border-radius:4px;font-weight:700;font-size:13.5px;border:2px solid var(--ink);transition:transform .15s ease, box-shadow .15s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn-solid{background:var(--ink);color:#fff}
+.btn-gold{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.btn-ghost{background:transparent;color:var(--ink)}
+@media(max-width:820px){.nav-links{display:none}}
+
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden;background:var(--ink);color:#fff}
+.hero::before{content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(90deg,transparent 0 120px,rgba(255,255,255,.045) 120px 122px);}
+.hero-inner{position:relative;padding:88px 0 72px;display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.18em;color:var(--gold);margin-bottom:18px}
+.hero h1{font-size:clamp(30px,4.6vw,50px);line-height:1.28;font-weight:900;letter-spacing:.01em}
+.hero h1 .u{background:linear-gradient(transparent 68%,rgba(242,183,5,.55) 68%)}
+.hero p.lead{margin-top:22px;color:#C7D2E6;font-size:15.5px;max-width:34em}
+.hero-ctas{margin-top:32px;display:flex;gap:14px;flex-wrap:wrap}
+.hero-note{margin-top:14px;font-size:12.5px;color:#8FA2C4}
+
+/* scoreboard = signature */
+.board{background:#07162B;border:1px solid #21365C;border-radius:8px;padding:22px 24px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.board h3{font-family:var(--mono);font-size:11px;letter-spacing:.22em;color:#7E93BC;margin-bottom:14px}
+.board-row{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0;border-bottom:1px dashed #21365C}
+.board-row:last-child{border-bottom:none}
+.board-row .who{font-size:13px;font-weight:700}
+.board-row .who span{display:block;font-size:11px;color:#7E93BC;font-weight:400}
+.board-row .rec{font-family:var(--mono);font-size:20px;color:var(--gold);font-weight:600}
+.board-row .rec small{font-size:11px;color:#7E93BC;margin-left:6px}
+@media(max-width:820px){.hero-inner{grid-template-columns:1fr;padding:64px 0 56px}}
+
+/* ---------- sections ---------- */
+section{padding:76px 0}
+.sec-head{margin-bottom:44px}
+.sec-head .en{font-family:var(--disp);font-size:15px;letter-spacing:.12em;color:var(--gold-deep)}
+.sec-head h2{font-size:clamp(24px,3.2vw,32px);font-weight:900;margin-top:6px}
+.sec-head p{margin-top:12px;color:var(--ink-soft);max-width:44em}
+
+/* how it works */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.step{background:#fff;border:1px solid var(--line);border-radius:8px;padding:28px 24px;position:relative}
+.step .lane{position:absolute;top:0;left:0;right:0;height:5px;border-radius:8px 8px 0 0;background:var(--lane)}
+.step:nth-child(2) .lane{background:var(--gold)}
+.step:nth-child(3) .lane{background:var(--ink)}
+.step h3{font-size:16.5px;font-weight:700;margin-bottom:10px}
+.step p{font-size:13.5px;color:var(--ink-soft)}
+.step .tag{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--ink-soft);border:1px solid var(--line);border-radius:99px;padding:2px 12px;margin-bottom:14px}
+@media(max-width:820px){.steps{grid-template-columns:1fr}}
+
+/* athlete cards */
+.athletes{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.card{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--paper);display:flex;flex-direction:column;transition:box-shadow .2s ease,transform .2s ease}
+.card:hover{box-shadow:0 14px 34px rgba(11,31,58,.12);transform:translateY(-2px)}
+.card-visual{position:relative;aspect-ratio:16/10;background:linear-gradient(135deg,#132B52,#0B1F3A);display:flex;align-items:center;justify-content:center;color:#fff}
+.card-visual .play{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center}
+.card-visual .play::after{content:"";display:block;border-style:solid;border-width:9px 0 9px 15px;border-color:transparent transparent transparent #fff;margin-left:4px}
+.card-visual .vlabel{position:absolute;left:12px;bottom:10px;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;color:#B9C7E2}
+.card-body{padding:20px;display:flex;flex-direction:column;gap:14px;flex:1}
+.card .name{display:flex;justify-content:space-between;align-items:baseline}
+.card .name h3{font-size:17px;font-weight:900}
+.card .name .sport{font-size:11.5px;color:var(--ink-soft)}
+.card .school{font-size:12.5px;color:var(--ink-soft)}
+.recstrip{background:var(--ink);color:#fff;border-radius:6px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center}
+.recstrip .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:#8FA2C4}
+.recstrip .val{font-family:var(--mono);font-size:19px;color:var(--gold);font-weight:600}
+.results{font-size:12.5px}
+.results li{list-style:none;display:flex;gap:10px;padding:5px 0;border-bottom:1px dashed var(--line)}
+.results li:last-child{border-bottom:none}
+.results .yr{font-family:var(--mono);color:var(--ink-soft);min-width:44px}
+.spark{margin-top:auto}
+.spark .cap{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--ink-soft);margin-bottom:4px}
+.spark svg{width:100%;height:44px;display:block}
+.card-foot{display:flex;gap:10px;padding:0 20px 20px}
+.card-foot .btn{flex:1;text-align:center;padding:9px 0;font-size:12.5px}
+@media(max-width:920px){.cards{grid-template-columns:1fr}}
+
+/* pricing */
+.pricing-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.price-card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:32px}
+.price-card.student{border-top:5px solid var(--lane)}
+.price-card.company{border-top:5px solid var(--gold)}
+.price-card h3{font-size:18px;font-weight:900}
+.price-card .who{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--ink-soft)}
+.price-num{font-family:var(--disp);font-size:52px;margin:14px 0 4px}
+.price-num small{font-family:var(--jp);font-size:14px;font-weight:700}
+.price-card ul{list-style:none;margin-top:18px;font-size:13.5px}
+.price-card ul li{padding:8px 0 8px 26px;border-bottom:1px dashed var(--line);position:relative}
+.price-card ul li::before{content:"✓";position:absolute;left:2px;color:var(--gold-deep);font-weight:700}
+.price-note{margin-top:16px;font-size:12px;color:var(--ink-soft)}
+@media(max-width:820px){.pricing-grid{grid-template-columns:1fr}}
+
+/* competitor table */
+.comp-wrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:720px}
+th,td{padding:14px 16px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{background:var(--ink);color:#fff;font-size:12.5px;white-space:nowrap}
+thead th:first-child{border-radius:8px 0 0 0}
+thead th:last-child{border-radius:0 8px 0 0}
+tbody tr.self{background:#FFF8E1}
+tbody tr.self td:first-child{font-weight:900}
+td .muted{color:var(--ink-soft);font-size:12px}
+
+/* faq */
+.faq details{background:#fff;border:1px solid var(--line);border-radius:8px;margin-bottom:12px;padding:0 22px}
+.faq summary{cursor:pointer;font-weight:700;font-size:14.5px;padding:18px 0;list-style:none;position:relative}
+.faq summary::after{content:"＋";position:absolute;right:2px;color:var(--gold-deep);font-weight:400}
+.faq details[open] summary::after{content:"−"}
+.faq details p{padding:0 0 18px;font-size:13.5px;color:var(--ink-soft)}
+
+/* cta */
+.cta-band{background:var(--ink);color:#fff;text-align:center;padding:72px 0}
+.cta-band h2{font-size:clamp(22px,3vw,30px);font-weight:900}
+.cta-band p{margin-top:12px;color:#C7D2E6;font-size:14px}
+.cta-band .hero-ctas{justify-content:center}
+
+footer{padding:36px 0;font-size:12px;color:var(--ink-soft);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+
+@media (prefers-reduced-motion: reduce){
+  *{transition:none!important;animation:none!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container nav">
+    <a class="logo" href="#top">
+      <span class="mark" style="font-family:var(--jp);font-weight:900">コ<em>サポ</em></span>
+      <span class="sub">学生アスリート × 個人スポンサー</span>
+    </a>
+    <nav class="nav-links" aria-label="メイン">
+      <a href="#flow">仕組み</a>
+      <a href="#athletes">学生アスリート</a>
+      <a href="#pricing">料金</a>
+      <a href="#compare">他サービスとの違い</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn btn-ghost" href="#pricing">企業の方</a>
+      <a class="btn btn-gold" href="#pricing">学生登録（無料）</a>
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<div class="hero" id="top">
+  <div class="container hero-inner">
+    <div>
+      <p class="eyebrow">STUDENT ATHLETE SPONSORSHIP PLATFORM</p>
+      <h1>その記録は、<br><span class="u">企業が投資したくなる実績</span>だ。</h1>
+      <p class="lead">コサポは、競技に挑む学生と、若い才能を応援したい企業をつなぐ個人スポンサー・マッチングサービスです。学生は戦績・トレーニングデータ・競技動画で自分の成長を証明し、企業は年間契約で継続的に支援。契約交渉から契約書まで、運営が仲介役として伴走します。</p>
+      <div class="hero-ctas">
+        <a class="btn btn-gold" href="app.html">学生として掲載する（無料）</a>
+        <a class="btn btn-ghost" style="border-color:#fff;color:#fff" href="app.html">スポンサーになる（企業向け）</a>
+      </div>
+      <p class="hero-note">掲載・登録は完全無料。費用が発生するのは、スポンサー契約が成立した企業のみです。</p>
+    </div>
+    <div class="board" aria-label="今週の記録更新（サンプル）">
+      <h3>THIS WEEK'S NEW RECORDS</h3>
+      <div class="board-row">
+        <div class="who">佐藤 蒼真<span>陸上 100m｜○○大学 2年</span></div>
+        <div class="rec">10.42<small>PB更新</small></div>
+      </div>
+      <div class="board-row">
+        <div class="who">田中 美咲<span>競泳 200m自由形｜△△大学 3年</span></div>
+        <div class="rec">1:59.88<small>大会2位</small></div>
+      </div>
+      <div class="board-row">
+        <div class="who">山本 大輝<span>ウエイトリフティング｜□□大学 1年</span></div>
+        <div class="rec">142<small>kg C&amp;J</small></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FLOW -->
+<section id="flow">
+  <div class="container">
+    <div class="sec-head">
+      <span class="en">HOW IT WORKS</span>
+      <h2>マッチングまでの流れ</h2>
+      <p>学生が「支援してください」と頭を下げる場ではありません。データで実力を示す学生を、企業がフォローして見つけ、運営が契約成立まで仲介する仕組みです。</p>
+    </div>
+    <div class="steps">
+      <div class="step"><span class="lane"></span>
+        <span class="tag">STEP 1 — 学生</span>
+        <h3>無料でプロフィールを掲載</h3>
+        <p>戦績・大会結果・トレーニングログ・競技動画をアップロードし、あなたの成長曲線を公開。掲載審査あり（本人確認・所属確認）で信頼性を担保します。</p>
+      </div>
+      <div class="step"><span class="lane"></span>
+        <span class="tag">STEP 2 — 企業</span>
+        <h3>気になる学生をフォロー</h3>
+        <p>企業アカウントは学生をフォローすると、記録更新・大会結果・新着動画の通知を受け取れます。支援前に「成長を見守る」段階を挟めるのが特長です。</p>
+      </div>
+      <div class="step"><span class="lane"></span>
+        <span class="tag">STEP 3 — 運営が仲介</span>
+        <h3>年間スポンサー契約を締結</h3>
+        <p>企業から支援の意思表示があれば、運営が条件のすり合わせ・契約書作成・支払いスキームまでサポート。学生・企業が1対1で交渉する負担をなくします。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ATHLETES -->
+<section class="athletes" id="athletes">
+  <div class="container">
+    <div class="sec-head">
+      <span class="en">FEATURED ATHLETES</span>
+      <h2>注目の学生アスリート<span style="font-size:13px;font-weight:400;color:var(--ink-soft)">（サンプル表示）</span></h2>
+      <p>各プロフィールには、戦績・自己ベストの推移・トレーニング結果・競技動画を掲載。数字と映像で実力を確認できます。</p>
+    </div>
+    <div class="cards">
+
+      <div class="card">
+        <div class="card-visual" role="img" aria-label="競技動画のプレビュー">
+          <div class="play" aria-hidden="true"></div>
+          <span class="vlabel">RACE VIDEO ▸ 0:58</span>
+        </div>
+        <div class="card-body">
+          <div class="name"><h3>佐藤 蒼真</h3><span class="sport">陸上競技・短距離</span></div>
+          <p class="school">○○大学 スポーツ科学部 2年｜東京</p>
+          <div class="recstrip"><span class="lbl">100m PB</span><span class="val">10.42</span></div>
+          <ul class="results">
+            <li><span class="yr">2026</span>関東インカレ 100m 準決勝進出</li>
+            <li><span class="yr">2025</span>日本ジュニア選手権 出場</li>
+          </ul>
+          <div class="spark">
+            <div class="cap"><span>100m TIME PROGRESS</span><span>2023→2026</span></div>
+            <svg viewBox="0 0 300 44" preserveAspectRatio="none" aria-label="タイム推移グラフ">
+              <polyline points="0,38 60,34 120,30 180,20 240,14 300,6" fill="none" stroke="#1D5FD0" stroke-width="2.5"/>
+              <circle cx="300" cy="6" r="4" fill="#F2B705"/>
+            </svg>
+          </div>
+        </div>
+        <div class="card-foot">
+          <a class="btn btn-solid" href="#">フォローする</a>
+          <a class="btn btn-ghost" href="#">プロフィール</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-visual" role="img" aria-label="競技動画のプレビュー">
+          <div class="play" aria-hidden="true"></div>
+          <span class="vlabel">TRAINING LOG ▸ 1:24</span>
+        </div>
+        <div class="card-body">
+          <div class="name"><h3>田中 美咲</h3><span class="sport">競泳・自由形</span></div>
+          <p class="school">△△大学 経済学部 3年｜大阪</p>
+          <div class="recstrip"><span class="lbl">200m FREE PB</span><span class="val">1:59.88</span></div>
+          <ul class="results">
+            <li><span class="yr">2026</span>日本学生選手権 200m自由形 2位</li>
+            <li><span class="yr">2025</span>国体 出場（近畿代表）</li>
+          </ul>
+          <div class="spark">
+            <div class="cap"><span>200m TIME PROGRESS</span><span>2023→2026</span></div>
+            <svg viewBox="0 0 300 44" preserveAspectRatio="none" aria-label="タイム推移グラフ">
+              <polyline points="0,36 60,32 120,26 180,24 240,12 300,8" fill="none" stroke="#1D5FD0" stroke-width="2.5"/>
+              <circle cx="300" cy="8" r="4" fill="#F2B705"/>
+            </svg>
+          </div>
+        </div>
+        <div class="card-foot">
+          <a class="btn btn-solid" href="#">フォローする</a>
+          <a class="btn btn-ghost" href="#">プロフィール</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-visual" role="img" aria-label="競技動画のプレビュー">
+          <div class="play" aria-hidden="true"></div>
+          <span class="vlabel">COMPETITION ▸ 2:03</span>
+        </div>
+        <div class="card-body">
+          <div class="name"><h3>山本 大輝</h3><span class="sport">ウエイトリフティング</span></div>
+          <p class="school">□□大学 理工学部 1年｜愛知</p>
+          <div class="recstrip"><span class="lbl">CLEAN &amp; JERK</span><span class="val">142kg</span></div>
+          <ul class="results">
+            <li><span class="yr">2026</span>全日本ジュニア 73kg級 5位</li>
+            <li><span class="yr">2025</span>高校選抜 3位</li>
+          </ul>
+          <div class="spark">
+            <div class="cap"><span>TOTAL WEIGHT PROGRESS</span><span>2024→2026</span></div>
+            <svg viewBox="0 0 300 44" preserveAspectRatio="none" aria-label="挙上重量推移グラフ">
+              <polyline points="0,40 60,34 120,28 180,26 240,16 300,7" fill="none" stroke="#1D5FD0" stroke-width="2.5"/>
+              <circle cx="300" cy="7" r="4" fill="#F2B705"/>
+            </svg>
+          </div>
+        </div>
+        <div class="card-foot">
+          <a class="btn btn-solid" href="#">フォローする</a>
+          <a class="btn btn-ghost" href="#">プロフィール</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="container">
+    <div class="sec-head">
+      <span class="en">PRICING</span>
+      <h2>料金体系</h2>
+      <p>学生の負担はゼロ。企業には、契約が成立したときだけ費用が発生する完全成果報酬型です。</p>
+    </div>
+    <div class="pricing-grid">
+      <div class="price-card student">
+        <span class="who">FOR STUDENTS</span>
+        <h3>学生アスリート</h3>
+        <div class="price-num">¥0<small>／ずっと無料</small></div>
+        <ul>
+          <li>プロフィール・戦績・トレーニングログの掲載</li>
+          <li>競技動画・練習動画のアップロード</li>
+          <li>フォロー企業への記録更新通知</li>
+          <li>契約交渉・契約書作成の運営サポート</li>
+          <li>スポンサー料は満額受け取り（手数料の学生負担なし）</li>
+        </ul>
+        <p class="price-note">※掲載には本人確認・所属確認の審査があります。18歳以上（大学生・専門学校生等）は個人登録可、高校生は保護者同意が必須です。野球（学生野球憲章の対象競技）は登録対象外です。</p>
+      </div>
+      <div class="price-card company">
+        <span class="who">FOR SPONSORS</span>
+        <h3>スポンサー企業</h3>
+        <div class="price-num">20–30<small>%／年間契約料に対する成約手数料</small></div>
+        <ul>
+          <li>登録・学生の閲覧・フォローは無料</li>
+          <li>費用発生は年間スポンサー契約の成立時のみ</li>
+          <li>契約条件のすり合わせ・契約書ひな形を運営が提供</li>
+          <li>学生の活動報告（大会結果・SNS露出）を定期レポート</li>
+          <li>契約更新時のフォローアップ支援</li>
+        </ul>
+        <p class="price-note">※料率は契約規模・サポート範囲に応じて20〜30%の範囲で設定。例：年間契約60万円 × 手数料25% ＝ 手数料15万円（学生には60万円満額）。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARE -->
+<section id="compare" style="padding-top:0">
+  <div class="container">
+    <div class="sec-head">
+      <span class="en">COMPARISON</span>
+      <h2>他サービスとの違い</h2>
+      <p>既存のアスリート支援サービスは「単発の資金集め」か「プロ・アマ混在の総合型」が中心。コサポは学生に特化し、年間契約×成長データで差別化します。</p>
+    </div>
+    <div class="comp-wrap">
+      <table>
+        <thead>
+          <tr><th>サービス</th><th>タイプ</th><th>対象</th><th>手数料</th><th>継続性</th><th>学生の負担</th></tr>
+        </thead>
+        <tbody>
+          <tr class="self">
+            <td>コサポ（本サービス）</td>
+            <td>年間契約マッチング＋運営仲介</td>
+            <td>学生アスリート特化</td>
+            <td>企業側のみ 20–30%</td>
+            <td>年間契約・更新前提</td>
+            <td>完全無料・満額受取</td>
+          </tr>
+          <tr>
+            <td>Find-FC</td>
+            <td>スポンサーマッチング</td>
+            <td>プロ・アマ全般</td>
+            <td>学生・企業 双方から各10%</td>
+            <td>都度契約</td>
+            <td>成約額の10%を負担</td>
+          </tr>
+          <tr>
+            <td>スポチュニティ</td>
+            <td>スポーツ特化クラウドファンディング</td>
+            <td>選手・チーム全般</td>
+            <td>調達額の約10–15%（選手側負担）</td>
+            <td>単発プロジェクト</td>
+            <td>手数料を選手側が負担</td>
+          </tr>
+          <tr>
+            <td>汎用クラファン<br><span class="muted">（CAMPFIRE等）</span></td>
+            <td>クラウドファンディング</td>
+            <td>全ジャンル</td>
+            <td>決済込みで約15–25%（起案者負担）</td>
+            <td>単発プロジェクト</td>
+            <td>手数料＋リターン設計の負担</td>
+          </tr>
+          <tr>
+            <td>ギフティング型<br><span class="muted">（Unlim：2025年6月終了）</span></td>
+            <td>ファンからの少額寄付</td>
+            <td>プロ中心</td>
+            <td>—</td>
+            <td>不定期・少額</td>
+            <td>—（サービス終了）</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin-top:14px;font-size:12px;color:var(--ink-soft)">※他社情報は2026年8月時点の公開情報に基づく参考値です。</p>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq" id="faq" style="padding-top:0">
+  <div class="container">
+    <div class="sec-head">
+      <span class="en">FAQ</span>
+      <h2>よくある質問</h2>
+    </div>
+    <details>
+      <summary>学生です。本当に費用はかかりませんか？</summary>
+      <p>かかりません。掲載・動画アップロード・マッチング支援まですべて無料で、スポンサー料も満額受け取れます。手数料は企業側からのみいただきます。</p>
+    </details>
+    <details>
+      <summary>どんな競技・レベルでも登録できますか？</summary>
+      <p>野球を除く競技が対象です。野球は日本学生野球憲章により部員の商業利用・個人への援助が制限されているため、登録競技の選択肢に含めていません。その他の競技も、所属連盟のアマチュア規定・商業活動規定に抵触しないことを審査時に確認します。「今の実力」よりも「成長データを継続的に公開できること」を重視します。</p>
+    </details>
+    <details>
+      <summary>企業がフォローすると何ができますか？</summary>
+      <p>フォローした学生の記録更新・大会結果・新着動画の通知を受け取れます。支援を決める前に、候補学生の成長を継続的にウォッチできます。</p>
+    </details>
+    <details>
+      <summary>契約はどのように結ばれますか？</summary>
+      <p>企業から支援意思の連絡を受けた後、運営が学生・企業双方と面談し、支援額・契約期間・学生側のリターン（SNSでのPR、ロゴ着用、イベント登壇など）をすり合わせ、契約書を作成します。年間契約が基本です。</p>
+    </details>
+    <details>
+      <summary>高校生でも登録できますか？</summary>
+      <p>登録できます。18歳以上の方（大学生・専門学校生等）は個人で登録・契約が可能です。高校生は保護者の同意書と学校・所属チームへの確認を条件に登録でき、契約時は保護者を交えた三者面談を行います。中学生以下は対象外です。</p>
+    </details>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-band">
+  <div class="container">
+    <h2>記録で語れる学生と、未来に投資する企業へ。</h2>
+    <p>掲載も、フォローも、無料で今日から始められます。</p>
+    <div class="hero-ctas" style="margin-top:28px">
+      <a class="btn btn-gold" href="app.html">学生登録（無料）</a>
+      <a class="btn btn-ghost" style="border-color:#fff;color:#fff" href="app.html">企業アカウント作成</a>
+    </div>
+  </div>
+</div>
+
+<footer class="container">
+  <span>© 2026 コサポ｜運営：RELIGHT</span>
+  <span>利用規約｜プライバシーポリシー｜特定商取引法に基づく表記</span>
+</footer>
+
+</body>
+</html>
