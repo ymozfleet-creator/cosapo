@@ -207,7 +207,7 @@ dialog::backdrop{background:rgba(11,31,58,.55)}
 <section class="view" id="v-company">
   <div id="c_regWrap" style="display:none">
     <div class="page-head"><span class="en">SPONSOR REGISTRATION</span><h1>スポンサー企業登録</h1>
-      <p>登録・学生の閲覧・チェックは無料です。費用が発生するのは年間スポンサー契約成立時のみ（成約手数料：年間契約料の20〜30%）。</p></div>
+      <p>登録・学生の閲覧・チェックは無料です。費用が発生するのは年間スポンサー契約成立時のみ（成約手数料：年間契約料の20%）。</p></div>
     <form class="panel" id="compForm" novalidate>
       <fieldset><legend>企業情報</legend>
         <div class="grid2">
@@ -221,7 +221,7 @@ dialog::backdrop{background:rgba(11,31,58,.55)}
         <div style="margin-top:14px"><label>関心のある競技</label><input type="text" id="c_interest" placeholder="例：陸上、競泳"></div>
         <div style="margin-top:14px"><label>支援の目的</label><textarea id="c_purpose"></textarea></div>
       </fieldset>
-      <div class="check"><input type="checkbox" id="c_chkFee"><span><b>料金体系を理解しました。</b>契約成立時に年間契約料の20〜30%の成約手数料が発生します。</span></div>
+      <div class="check"><input type="checkbox" id="c_chkFee"><span><b>料金体系を理解しました。</b>契約成立時に年間契約料の20%の成約手数料が発生します。</span></div>
       <div class="check"><input type="checkbox" id="c_chkTerms"><span><b>利用規約に同意し、反社会的勢力に該当しないことを表明・保証します。</b></span></div>
       <div style="margin-top:18px"><button type="submit" class="btn btn-solid">企業アカウントを申請する</button></div>
       <div class="errbox" id="c_err"></div>
@@ -251,6 +251,7 @@ dialog::backdrop{background:rgba(11,31,58,.55)}
 <section class="view" id="v-admin">
   <div class="page-head"><span class="en">ADMIN</span><h1>事務局管理</h1>
     <p>学生・企業の審査と、支援相談の案件管理を行います。</p></div>
+  <div style="margin-bottom:14px"><button class="btn btn-sm" id="adminReload">最新に更新</button></div>
   <div class="tabs">
     <button class="tab active" data-atab="a-students">学生審査</button>
     <button class="tab" data-atab="a-companies">企業審査</button>
@@ -455,7 +456,7 @@ $("#stuForm").addEventListener("submit",async e=>{
       if(!notes.length&&f.appeal!==old.appeal)notes.push({type:"profile",message:"アピール文を更新"});
       if(notes.length)await sb.from("notifications").insert(notes.map(n=>({student_id:sid,...n})));
     }else{
-      const {data,error}=await sb.from("students").insert({...f,user_id:session.user.id}).select("id").single();
+      const {data,error}=await sb.from("students").insert({...f,user_id:session.user.id,email:session.user.email}).select("id").single();
       if(error)throw error;
       sid=data.id;
     }
@@ -490,7 +491,7 @@ $("#compForm").addEventListener("submit",async e=>{
   const eb=$("#c_err");eb.style.display="none";
   if(!$("#c_name").value.trim()||!$("#c_person").value.trim()){eb.textContent="企業名と担当者名は必須です。";eb.style.display="block";return;}
   if(!$("#c_chkFee").checked||!$("#c_chkTerms").checked){eb.textContent="確認事項にチェックしてください。";eb.style.display="block";return;}
-  const {error}=await sb.from("companies").insert({user_id:session.user.id,name:$("#c_name").value.trim(),
+  const {error}=await sb.from("companies").insert({user_id:session.user.id,email:session.user.email,name:$("#c_name").value.trim(),
     industry:$("#c_industry").value,address:$("#c_addr").value.trim(),url:$("#c_url").value.trim(),
     person:$("#c_person").value.trim(),budget:$("#c_budget").value,interest:$("#c_interest").value.trim(),purpose:$("#c_purpose").value.trim()});
   if(error){eb.textContent="登録エラー："+error.message;eb.style.display="block";return;}
@@ -612,12 +613,12 @@ async function loadAdmin(){
     sb.from("inquiries").select("*").order("created_at",{ascending:false})
   ]);
   $("#adminStudents").innerHTML=(sts||[]).map(s=>`<tr>
-    <td><b>${esc(s.name)}</b><br><small style="color:var(--ink-soft)">${esc(s.school||"")}</small></td>
+    <td><b>${esc(s.name)}</b><br><small style="color:var(--ink-soft)">${esc(s.school||"")}</small><br><small style="font-family:var(--mono);font-size:10.5px">${esc(s.email||"")}</small></td>
     <td>${s.category==="hs"?"高校生":"18歳以上"}</td><td>${esc(s.sport)}</td>
     <td>${s.category==="hs"?selHtml(CONSENT,s.parent_consent,"setConsent",s.id):"—"}</td>
     <td>${selHtml(ST_STU,s.status,"setStuStatus",s.id)}</td></tr>`).join("")||'<tr><td colspan="5">学生の登録はまだありません</td></tr>';
   $("#adminCompanies").innerHTML=(cos||[]).map(c=>`<tr>
-    <td><b>${esc(c.name)}</b><br><small style="color:var(--ink-soft)">${esc(c.industry||"")}</small></td>
+    <td><b>${esc(c.name)}</b><br><small style="color:var(--ink-soft)">${esc(c.industry||"")}</small><br><small style="font-family:var(--mono);font-size:10.5px">${esc(c.email||"")}</small></td>
     <td>${esc(c.person||"")}</td><td>${esc(c.budget||"未定")}</td>
     <td>${selHtml(ST_CO,c.status,"setCoStatus",c.id)}</td></tr>`).join("")||'<tr><td colspan="4">企業の登録はまだありません</td></tr>';
   const stMap=Object.fromEntries((sts||[]).map(s=>[s.id,s]));
@@ -625,18 +626,21 @@ async function loadAdmin(){
   $("#adminInquiries").innerHTML=(iqs||[]).map(i=>{
     const st=stMap[i.student_id],co=coMap[i.company_user_id];
     return `<tr><td style="font-family:var(--mono);font-size:11px">${fmtTime(i.created_at)}</td>
-    <td><b>${co?esc(co.name):"—"}</b></td><td>${st?esc(st.name):"—"}<br><small style="color:var(--ink-soft)">${st?esc(st.sport):""}</small></td>
+    <td><b>${co?esc(co.name):"—"}</b><br><small style="font-family:var(--mono);font-size:10.5px">${co?esc(co.email||""):""}</small></td><td>${st?esc(st.name):"—"}<br><small style="color:var(--ink-soft)">${st?esc(st.sport):""}</small><br><small style="font-family:var(--mono);font-size:10.5px">${st?esc(st.email||""):""}</small></td>
     <td>${esc(i.budget||"未定")}</td><td style="max-width:260px;font-size:12px;color:var(--ink-soft)">${esc(i.message||"—")}</td>
     <td>${selHtml(ST_IQ,i.status,"setIqStatus",i.id)}</td></tr>`;
   }).join("")||'<tr><td colspan="6">支援相談はまだありません</td></tr>';
 }
-window.setStuStatus=async(id,st)=>{const {error}=await sb.from("students").update({status:st}).eq("id",id);toast(error?"エラー："+error.message:`学生#${id} を「${ST_STU[st]}」に変更しました`);};
+$("#adminReload").addEventListener("click",async()=>{await loadAdmin();toast("最新の情報に更新しました");});
+function adminLog(action,target){sb.from("audit_logs").insert({user_id:session.user.id,action,target}).then(()=>{});}
+window.setStuStatus=async(id,st)=>{const {error}=await sb.from("students").update({status:st}).eq("id",id);if(!error)adminLog("admin_student_status",`${id}:${st}`);toast(error?"エラー："+error.message:`学生#${id} を「${ST_STU[st]}」に変更しました`);};
 window.setConsent=async(id,v)=>{const {error}=await sb.from("students").update({parent_consent:v}).eq("id",id);toast(error?"エラー："+error.message:`保護者同意を「${CONSENT[v]}」に更新しました`);};
-window.setCoStatus=async(id,st)=>{const {error}=await sb.from("companies").update({status:st}).eq("id",id);toast(error?"エラー："+error.message:`企業#${id} を「${ST_CO[st]}」に変更しました`);};
+window.setCoStatus=async(id,st)=>{const {error}=await sb.from("companies").update({status:st}).eq("id",id);if(!error)adminLog("admin_company_status",`${id}:${st}`);toast(error?"エラー："+error.message:`企業#${id} を「${ST_CO[st]}」に変更しました`);};
 window.setIqStatus=async(id,st)=>{
   const {error}=await sb.from("inquiries").update({status:st}).eq("id",id);
   if(error){toast("エラー："+error.message);return;}
-  toast(st==="contracted"?`案件#${id} 契約締結。成約手数料（年間契約料の20〜30%）の請求フェーズへ`:`案件#${id} を「${ST_IQ[st]}」に更新しました`);
+  adminLog("admin_inquiry_status",`${id}:${st}`);
+  toast(st==="contracted"?`案件#${id} 契約締結。成約手数料（年間契約料の20%）の請求フェーズへ`:`案件#${id} を「${ST_IQ[st]}」に更新しました`);
 };
 
 init();

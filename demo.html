@@ -289,7 +289,7 @@ dialog::backdrop{background:rgba(11,31,58,.55)}
   <div class="page-head">
     <span class="en">SPONSOR REGISTRATION</span>
     <h1>スポンサー企業登録</h1>
-    <p>登録・学生の閲覧・チェックは無料です。費用が発生するのは年間スポンサー契約が成立したときのみ（成約手数料：年間契約料の20〜30%）。</p>
+    <p>登録・学生の閲覧・チェックは無料です。費用が発生するのは年間スポンサー契約が成立したときのみ（成約手数料：年間契約料の20%）。</p>
   </div>
   <form class="panel" id="companyForm" novalidate>
     <fieldset>
@@ -323,7 +323,7 @@ dialog::backdrop{background:rgba(11,31,58,.55)}
     </fieldset>
     <fieldset>
       <legend><span class="num">03</span>確認事項</legend>
-      <div class="check"><input type="checkbox" id="cchkFee"><span><b>料金体系を理解しました。</b>スポンサー契約成立時に、年間契約料の20〜30%の成約手数料が発生します。</span></div>
+      <div class="check"><input type="checkbox" id="cchkFee"><span><b>料金体系を理解しました。</b>スポンサー契約成立時に、年間契約料の20%の成約手数料が発生します。</span></div>
       <div class="check"><input type="checkbox" id="cchkTerms"><span><b>利用規約に同意します。</b>反社会的勢力に該当しないことを表明・保証します。</span></div>
     </fieldset>
     <div class="form-foot">
@@ -777,7 +777,7 @@ function renderAdmin(){
 window.setInquiryStatus=(id,st)=>{
   const i=inquiries.find(x=>x.id===id);if(!i)return;
   i.status=st;saveState();renderAdmin();
-  if(st==="contracted"){toast(`案件#${id} 契約締結。成約手数料（年間契約料の20〜30%）の請求フェーズへ`);}
+  if(st==="contracted"){toast(`案件#${id} 契約締結。成約手数料（年間契約料の20%）の請求フェーズへ`);}
   else{toast(`案件#${id} を「${STATUS_LABEL[st]}」に更新しました`);}
 };
 

@@ -42,6 +42,7 @@ create policy "profiles: read own or admin" on public.profiles
 create table public.students (
   id bigint generated always as identity primary key,
   user_id uuid not null unique references auth.users(id) on delete cascade,
+  email text,                                                 -- 事務局の仲介連絡用
   name text not null,
   kana text,
   category text not null check (category in ('univ','hs')),   -- univ=18歳以上 / hs=高校生
@@ -134,6 +135,7 @@ create policy "sns: owner write" on public.student_sns for all using (
 create table public.companies (
   id bigint generated always as identity primary key,
   user_id uuid not null unique references auth.users(id) on delete cascade,
+  email text,                                                 -- 事務局の仲介連絡用
   name text not null,
   industry text, address text, url text, person text,
   budget text, purpose text, interest text,
@@ -259,4 +261,10 @@ create index idx_checks_company on public.checks(company_user_id);
 -- 2) 運営アカウントをサインアップ後、以下で admin に昇格：
 --    update public.profiles set role='admin'
 --    where id = (select id from auth.users where email = 'あなたの運営メール');
+-- ============================================================
+
+-- ============================================================
+-- 【既にv1.0を実行済みのDB向け 移行SQL】（新規構築の場合は不要）
+-- alter table public.students  add column if not exists email text;
+-- alter table public.companies add column if not exists email text;
 -- ============================================================
