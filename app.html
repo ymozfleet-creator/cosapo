@@ -132,6 +132,8 @@ dialog::backdrop{background:rgba(11,31,58,.55)}
 
 <main class="container">
 
+<section class="view active" id="v-loading"><p class="empty">読み込み中…</p></section>
+
 <!-- ===== 設定未完了 ===== -->
 <section class="view" id="v-setup">
   <div class="panel auth-card">
@@ -154,6 +156,7 @@ dialog::backdrop{background:rgba(11,31,58,.55)}
     <button class="btn btn-gold" id="authSubmit" style="width:100%">ログイン</button>
     <div class="errbox" id="authErr"></div>
     <p class="auth-switch" id="authSwitch">アカウントがない方は <a id="toSignup">新規登録</a></p>
+    <p class="auth-switch" id="forgotWrap"><a id="forgotLink">パスワードをお忘れの方</a></p>
   </div>
 </section>
 
@@ -173,6 +176,10 @@ dialog::backdrop{background:rgba(11,31,58,.55)}
         <div><label>都道府県</label><input type="text" id="s_pref"></div>
       </div>
       <div class="notice" id="s_hsNotice" style="display:none">高校生は保護者同意書の提出が必要です。運営が同意を確認するまで公開されません。契約時は保護者を交えた三者面談を行います。</div>
+      <div class="check" id="s_parentWrap" style="display:none">
+        <input type="checkbox" id="s_chkParent">
+        <span><b>保護者の同意を得ています。</b>登録後、保護者同意書を提出することを了承します。</span>
+      </div>
       <div style="margin-top:16px"><label>顔写真<span class="opt">任意・推奨</span></label>
         <div class="photo-pick"><img id="s_photoPrev" class="avatar-lg" style="display:none" alt=""><input type="file" id="s_photo" accept="image/*" style="max-width:280px"></div>
         <p class="hint">本人確認と企業の検討材料になります。自動で縮小されます。</p></div>
@@ -223,13 +230,14 @@ dialog::backdrop{background:rgba(11,31,58,.55)}
       </fieldset>
       <div class="check"><input type="checkbox" id="c_chkFee"><span><b>料金体系を理解しました。</b>契約成立時に年間契約料の20%の成約手数料が発生します。</span></div>
       <div class="check"><input type="checkbox" id="c_chkTerms"><span><b>利用規約に同意し、反社会的勢力に該当しないことを表明・保証します。</b></span></div>
-      <div style="margin-top:18px"><button type="submit" class="btn btn-solid">企業アカウントを申請する</button></div>
+      <div style="margin-top:18px"><button type="submit" class="btn btn-solid" id="c_save">企業アカウントを申請する</button></div>
       <div class="errbox" id="c_err"></div>
     </form>
   </div>
 
   <div id="c_pendingWrap" style="display:none">
     <div class="status-banner st-pending">企業アカウントは<b>審査中</b>です。承認されると学生情報の閲覧・チェックが可能になります。運営からの連絡をお待ちください。</div>
+    <button class="btn btn-sm" onclick="loadCompanyView()">審査状況を確認</button>
   </div>
 
   <div id="c_mainWrap" style="display:none">
@@ -257,9 +265,9 @@ dialog::backdrop{background:rgba(11,31,58,.55)}
     <button class="tab" data-atab="a-inquiries">支援相談</button>
     <button class="btn btn-sm" id="adminReload" style="margin-left:auto">最新に更新</button>
   </div>
-  <div id="a-students"><table class="admin-table"><thead><tr><th>学生</th><th>区分</th><th>競技</th><th>連絡先</th><th>保護者同意</th><th>ステータス</th></tr></thead><tbody id="adminStudents"></tbody></table></div>
-  <div id="a-companies" style="display:none"><table class="admin-table"><thead><tr><th>企業</th><th>担当者</th><th>連絡先</th><th>想定支援額</th><th>ステータス</th></tr></thead><tbody id="adminCompanies"></tbody></table></div>
-  <div id="a-inquiries" style="display:none"><table class="admin-table"><thead><tr><th>受付</th><th>企業</th><th>学生</th><th>想定支援額</th><th>メッセージ</th><th>ステータス</th></tr></thead><tbody id="adminInquiries"></tbody></table></div>
+  <div id="a-students" style="overflow-x:auto"><table class="admin-table"><thead><tr><th>学生</th><th>区分</th><th>競技</th><th>連絡先</th><th>保護者同意</th><th>ステータス</th></tr></thead><tbody id="adminStudents"></tbody></table></div>
+  <div id="a-companies" style="display:none;overflow-x:auto"><table class="admin-table"><thead><tr><th>企業</th><th>担当者</th><th>連絡先</th><th>想定支援額</th><th>ステータス</th></tr></thead><tbody id="adminCompanies"></tbody></table></div>
+  <div id="a-inquiries" style="display:none;overflow-x:auto"><table class="admin-table"><thead><tr><th>受付</th><th>企業</th><th>学生</th><th>想定支援額</th><th>メッセージ</th><th>ステータス</th></tr></thead><tbody id="adminInquiries"></tbody></table></div>
 </section>
 
 </main>
@@ -319,6 +327,13 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3000);}
 function showView(id){$$(".view").forEach(v=>v.classList.remove("active"));$("#"+id).classList.add("active");}
 function fmtTime(ts){const d=new Date(ts);return `${String(d.getMonth()+1).padStart(2,"0")}/${String(d.getDate()).padStart(2,"0")} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;}
+const safeUrl=u=>{u=String(u||"").trim();return /^https?:\/\//i.test(u)?u:"";};
+async function photoSrc(p){
+  if(!p)return "";
+  if(/^https?:\/\//i.test(p))return p;
+  const {data}=await sb.storage.from("photos").createSignedUrl(p,3600);
+  return (data&&data.signedUrl)||"";
+}
 function resizeImage(file,max,cb){
   const r=new FileReader();
   r.onload=()=>{const img=new Image();img.onload=()=>{
@@ -331,7 +346,7 @@ function resizeImage(file,max,cb){
 const snsRowHtml=(type="",url="")=>`<div class="snsrow"><select class="sns-type">${["X","Instagram","TikTok","YouTube","note","その他"].map(t=>`<option ${t===type?"selected":""}>${t}</option>`).join("")}</select><input type="url" class="sns-url" placeholder="https://..." value="${esc(url)}"></div>`;
 const recRowHtml=(yr="",tx="")=>`<div class="recordrow"><input type="text" class="rec-yr" placeholder="年" value="${esc(yr)}"><input type="text" class="rec-tx" placeholder="大会名・結果" value="${esc(tx)}"></div>`;
 
-let sb=null, session=null, role=null, myStudent=null, myCompany=null;
+let sb=null, session=null, role=null, myStudent=null, myCompany=null, recoveryMode=false;
 let checks=new Set(), browseList=[], inquiryTargetId=null, isSignup=false, sPhotoBlob=null;
 
 /* ---------- 起動 ---------- */
@@ -340,13 +355,24 @@ async function init(){
   sb=window.supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY);
   const {data}=await sb.auth.getSession();
   session=data.session;
-  sb.auth.onAuthStateChange((_e,s)=>{session=s;route();});
+  sb.auth.onAuthStateChange((e,s)=>{
+    session=s;
+    if(e==="PASSWORD_RECOVERY"){recoveryMode=true;showRecovery();return;}
+    route();
+  });
   route();
 }
 async function route(){
+  if(recoveryMode){showRecovery();return;}
   if(!session){$("#userbox").style.display="none";showView("v-auth");return;}
-  const {data:prof,error}=await sb.from("profiles").select("role").eq("id",session.user.id).maybeSingle();
-  if(error||!prof){toast("プロフィール取得に失敗しました");showView("v-auth");return;}
+  let {data:prof}=await sb.from("profiles").select("role").eq("id",session.user.id).maybeSingle();
+  if(!prof){
+    const meta=(session.user.user_metadata&&session.user.user_metadata.role)||"";
+    const role0=["student","company"].includes(meta)?meta:"student";
+    await sb.from("profiles").insert({id:session.user.id,role:role0});
+    ({data:prof}=await sb.from("profiles").select("role").eq("id",session.user.id).maybeSingle());
+  }
+  if(!prof){toast("プロフィール取得に失敗しました。時間をおいて再読み込みしてください");showView("v-auth");return;}
   role=prof.role;
   $("#userbox").style.display="flex";
   $("#userEmail").textContent=session.user.email;
@@ -368,6 +394,18 @@ $("#toSignup").addEventListener("click",()=>{
 $("#authSubmit").addEventListener("click",async()=>{
   const email=$("#authEmail").value.trim(),pass=$("#authPass").value;
   const eb=$("#authErr");eb.style.display="none";
+  if(recoveryMode){
+    if(pass.length<8){eb.textContent="8文字以上のパスワードを入力してください。";eb.style.display="block";return;}
+    $("#authSubmit").disabled=true;
+    const {error}=await sb.auth.updateUser({password:pass});
+    $("#authSubmit").disabled=false;
+    if(error){eb.textContent="エラー："+error.message;eb.style.display="block";return;}
+    recoveryMode=false;
+    $("#authEmail").parentElement.style.display="block";
+    $("#authSwitch").style.display="block";$("#forgotWrap").style.display="block";
+    $("#authTitle").textContent="ログイン";$("#authSubmit").textContent="ログイン";
+    toast("パスワードを更新しました");route();return;
+  }
   if(!email||pass.length<8){eb.textContent="メールアドレスと8文字以上のパスワードを入力してください。";eb.style.display="block";return;}
   $("#authSubmit").disabled=true;
   try{
@@ -383,6 +421,22 @@ $("#authSubmit").addEventListener("click",async()=>{
   $("#authSubmit").disabled=false;
 });
 $("#logoutBtn").addEventListener("click",async()=>{await sb.auth.signOut();});
+function showRecovery(){
+  $("#authTitle").textContent="新しいパスワードを設定";
+  $("#authLead").textContent="新しいパスワード（8文字以上）を入力してください。";
+  $("#signupRoleWrap").style.display="none";
+  $("#authEmail").parentElement.style.display="none";
+  $("#authSubmit").textContent="パスワードを設定する";
+  $("#authSwitch").style.display="none";$("#forgotWrap").style.display="none";
+  showView("v-auth");
+}
+$("#forgotLink").addEventListener("click",async()=>{
+  const email=$("#authEmail").value.trim();const eb=$("#authErr");eb.style.display="none";
+  if(!email){eb.textContent="メールアドレスを入力してから「パスワードをお忘れの方」を押してください。";eb.style.display="block";return;}
+  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+  if(error){eb.textContent="エラー："+error.message;eb.style.display="block";}
+  else toast("パスワード再設定メールを送信しました。メール内のリンクを開いてください");
+});
 
 /* ---------- 学生ダッシュボード ---------- */
 function stuBanner(st){
@@ -406,16 +460,23 @@ async function loadStudentView(){
     $("#s_event").value=myStudent.event||"";$("#s_pb").value=myStudent.pb||"";
     $("#s_pbLabel").value=myStudent.pb_label||"";$("#s_training").value=myStudent.training||"";
     $("#s_appeal").value=myStudent.appeal||"";$("#s_video").value=myStudent.video_url||"";
-    if(myStudent.photo_url){$("#s_photoPrev").src=myStudent.photo_url;$("#s_photoPrev").style.display="block";}
+    const psrc=await photoSrc(myStudent.photo_url);
+    if(psrc){$("#s_photoPrev").src=psrc;$("#s_photoPrev").style.display="block";}
     $("#s_records").innerHTML=(myStudent.student_records||[]).map(r=>recRowHtml(r.year,r.text)).join("")||recRowHtml();
     $("#s_sns").innerHTML=(myStudent.student_sns||[]).map(s=>snsRowHtml(s.type,s.url)).join("")||snsRowHtml();
   }else{
     $("#stuStatusBanner").innerHTML='<div class="status-banner st-pending">未登録：プロフィールを入力して保存すると審査が始まります。</div>';
     $("#s_records").innerHTML=recRowHtml();$("#s_sns").innerHTML=snsRowHtml();
   }
-  $("#s_hsNotice").style.display=$("#s_category").value==="hs"?"block":"none";
+  const hsNow=$("#s_category").value==="hs";
+  $("#s_hsNotice").style.display=hsNow?"block":"none";
+  $("#s_parentWrap").style.display=(hsNow&&!myStudent)?"flex":"none";
 }
-$("#s_category").addEventListener("change",e=>{$("#s_hsNotice").style.display=e.target.value==="hs"?"block":"none";});
+$("#s_category").addEventListener("change",e=>{
+  const hs=e.target.value==="hs";
+  $("#s_hsNotice").style.display=hs?"block":"none";
+  $("#s_parentWrap").style.display=(hs&&!myStudent)?"flex":"none";
+});
 $("#s_addRecord").addEventListener("click",()=>$("#s_records").insertAdjacentHTML("beforeend",recRowHtml()));
 $("#s_addSns").addEventListener("click",()=>$("#s_sns").insertAdjacentHTML("beforeend",snsRowHtml()));
 $("#s_photo").addEventListener("change",e=>{
@@ -431,6 +492,9 @@ $("#stuForm").addEventListener("submit",async e=>{
     training:$("#s_training").value.trim(),appeal:$("#s_appeal").value.trim(),video_url:$("#s_video").value.trim()};
   if(!f.name||!f.category||!f.school||!f.sport||!f.pb||!f.appeal){eb.textContent="必須項目（氏名・区分・学校・競技・記録・アピール）を入力してください。";eb.style.display="block";return;}
   if(!myStudent&&!($("#s_chkFed").checked&&$("#s_chkTruth").checked&&$("#s_chkTerms").checked)){eb.textContent="確認事項3点すべてにチェックしてください。";eb.style.display="block";return;}
+  if(!myStudent&&f.category==="hs"&&!$("#s_chkParent").checked){eb.textContent="高校生の登録には保護者同意のチェックが必要です。";eb.style.display="block";return;}
+  if(f.video_url&&!safeUrl(f.video_url)){eb.textContent="動画URLは https:// で始まる形式で入力してください。";eb.style.display="block";return;}
+  if([...$("#s_sns").querySelectorAll(".sns-url")].some(i=>i.value.trim()&&!safeUrl(i.value))){eb.textContent="SNSのURLは https:// で始まる形式で入力してください。";eb.style.display="block";return;}
   $("#s_save").disabled=true;
   try{
     // 顔写真アップロード
@@ -438,8 +502,7 @@ $("#stuForm").addEventListener("submit",async e=>{
       const path=`${session.user.id}/photo.jpg`;
       const {error:upErr}=await sb.storage.from("photos").upload(path,sPhotoBlob,{upsert:true,contentType:"image/jpeg"});
       if(upErr)throw upErr;
-      const {data:pub}=sb.storage.from("photos").getPublicUrl(path);
-      f.photo_url=pub.publicUrl+"?t="+Date.now();
+      f.photo_url=path;   // 非公開バケット：表示時に署名付きURLを発行
     }
     let sid;
     if(myStudent){
@@ -451,12 +514,12 @@ $("#stuForm").addEventListener("submit",async e=>{
       const notes=[];
       if(f.pb&&f.pb!==old.pb)notes.push({type:"pb",message:`記録を更新：${old.pb} → ${f.pb}`});
       if(f.video_url&&f.video_url!==old.video_url)notes.push({type:"video",message:"新しい競技動画を公開"});
-      if(f.photo_url&&f.photo_url!==old.photo_url)notes.push({type:"photo",message:"顔写真を更新"});
+      if(sPhotoBlob)notes.push({type:"photo",message:"顔写真を更新"});
       if(!notes.length&&f.training!==old.training)notes.push({type:"profile",message:"トレーニング情報を更新"});
       if(!notes.length&&f.appeal!==old.appeal)notes.push({type:"profile",message:"アピール文を更新"});
       if(notes.length)await sb.from("notifications").insert(notes.map(n=>({student_id:sid,...n})));
     }else{
-      const {data,error}=await sb.from("students").insert({...f,user_id:session.user.id,email:session.user.email}).select("id").single();
+      const {data,error}=await sb.from("students").insert({...f,user_id:session.user.id}).select("id").single();
       if(error)throw error;
       sid=data.id;
     }
@@ -491,9 +554,11 @@ $("#compForm").addEventListener("submit",async e=>{
   const eb=$("#c_err");eb.style.display="none";
   if(!$("#c_name").value.trim()||!$("#c_person").value.trim()){eb.textContent="企業名と担当者名は必須です。";eb.style.display="block";return;}
   if(!$("#c_chkFee").checked||!$("#c_chkTerms").checked){eb.textContent="確認事項にチェックしてください。";eb.style.display="block";return;}
-  const {error}=await sb.from("companies").insert({user_id:session.user.id,email:session.user.email,name:$("#c_name").value.trim(),
+  $("#c_save").disabled=true;
+  const {error}=await sb.from("companies").insert({user_id:session.user.id,name:$("#c_name").value.trim(),
     industry:$("#c_industry").value,address:$("#c_addr").value.trim(),url:$("#c_url").value.trim(),
     person:$("#c_person").value.trim(),budget:$("#c_budget").value,interest:$("#c_interest").value.trim(),purpose:$("#c_purpose").value.trim()});
+  $("#c_save").disabled=false;
   if(error){eb.textContent="登録エラー："+error.message;eb.style.display="block";return;}
   toast("申請を受け付けました。運営の審査をお待ちください");
   await loadCompanyView();
@@ -506,6 +571,12 @@ async function loadBrowse(){
   ]);
   browseList=sts||[];
   checks=new Set((cks||[]).map(c=>c.student_id));
+  const paths=browseList.map(a=>a.photo_url).filter(p=>p&&!/^https?:\/\//i.test(p));
+  if(paths.length){
+    const {data:signed}=await sb.storage.from("photos").createSignedUrls(paths,3600);
+    const smap=Object.fromEntries((signed||[]).filter(x=>!x.error&&x.path).map(x=>[x.path,x.signedUrl]));
+    browseList.forEach(a=>{a._photo=/^https?:\/\//i.test(a.photo_url||"")?a.photo_url:(smap[a.photo_url]||"");});
+  }else browseList.forEach(a=>{a._photo=safeUrl(a.photo_url);});
   await loadFeed();
   renderCards();
 }
@@ -527,7 +598,7 @@ function renderCards(){
     <article class="card">
       <div class="card-top">
         <div style="display:flex;align-items:center;gap:12px;min-width:0">
-          ${a.photo_url?`<img class="avatar" src="${esc(a.photo_url)}" alt="">`:`<span class="avatar avatar-fb">${esc((a.name||"?").charAt(0))}</span>`}
+          ${a._photo?`<img class="avatar" src="${esc(a._photo)}" alt="">`:`<span class="avatar avatar-fb">${esc((a.name||"?").charAt(0))}</span>`}
           <div class="nm">${esc(a.name)}<small>${esc(a.sport)}${a.event?"・"+esc(a.event):""}</small></div>
         </div>
         <div class="pb"><small>${esc(a.pb_label)}</small>${esc(a.pb)}</div>
@@ -564,7 +635,7 @@ window.toggleCheck=async id=>{
 window.openDetail=async id=>{
   const a=browseList.find(x=>x.id===id);if(!a)return;
   inquiryTargetId=id;
-  if(a.photo_url){$("#md_photo").src=a.photo_url;$("#md_photo").style.display="block";$("#md_photo_fb").style.display="none";}
+  if(a._photo){$("#md_photo").src=a._photo;$("#md_photo").style.display="block";$("#md_photo_fb").style.display="none";}
   else{$("#md_photo").style.display="none";$("#md_photo_fb").style.display="inline-flex";$("#md_photo_fb").textContent=(a.name||"?").charAt(0);}
   $("#md_name").textContent=a.name;
   $("#md_sub").textContent=`${a.sport}${a.event?"・"+a.event:""}｜${a.school}｜${a.pref||""}`;
@@ -572,8 +643,10 @@ window.openDetail=async id=>{
   $("#md_appeal").textContent=a.appeal||"—";
   $("#md_results").innerHTML=(a.student_records||[]).map(r=>`<li><span class="yr">${esc(r.year)}</span>${esc(r.text)}</li>`).join("")||"<li>—</li>";
   $("#md_training").textContent=a.training||"—";
-  $("#md_sns").innerHTML=(a.student_sns||[]).length?(a.student_sns).map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.type)} ↗</a>`).join(""):"<span style='font-size:12.5px;color:var(--ink-soft)'>未登録</span>";
-  $("#md_video").innerHTML=a.video_url?`<a href="${esc(a.video_url)}" target="_blank" rel="noopener noreferrer" style="color:var(--gold-deep);font-weight:700">▶ 競技動画を見る ↗</a>`:"動画は未登録です";
+  const snsSafe=(a.student_sns||[]).filter(x=>safeUrl(x.url));
+  $("#md_sns").innerHTML=snsSafe.length?snsSafe.map(x=>`<a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener noreferrer">${esc(x.type)} ↗</a>`).join(""):"<span style='font-size:12.5px;color:var(--ink-soft)'>未登録</span>";
+  const vSafe=safeUrl(a.video_url);
+  $("#md_video").innerHTML=vSafe?`<a href="${esc(vSafe)}" target="_blank" rel="noopener noreferrer" style="color:var(--gold-deep);font-weight:700">▶ 競技動画を見る ↗</a>`:"動画は未登録です";
   // 監査ログ（誰がいつどの学生を閲覧したか）
   sb.from("audit_logs").insert({user_id:session.user.id,action:"view_student",target:String(id)}).then(()=>{});
   $("#detailModal").showModal();
@@ -589,8 +662,10 @@ $("#mdContact").addEventListener("click",()=>{
 $("#iqClose").addEventListener("click",()=>$("#inquiryModal").close());
 $("#iqCancel").addEventListener("click",()=>$("#inquiryModal").close());
 $("#iqSend").addEventListener("click",async()=>{
+  $("#iqSend").disabled=true;
   const {error}=await sb.from("inquiries").insert({company_user_id:session.user.id,student_id:inquiryTargetId,
     budget:$("#iq_budget").value,message:$("#iq_msg").value.trim()});
+  $("#iqSend").disabled=false;
   if(error){toast("送信エラー："+error.message);return;}
   $("#inquiryModal").close();
   toast("事務局に相談を送信しました。担当者からご連絡します");
@@ -615,21 +690,21 @@ async function loadAdmin(){
   ]);
   // 連絡先メール：RPC（auth.usersから運営にのみ開示）を優先し、行のemailカラムをフォールバックに
   const emailMap=Object.fromEntries((ems||[]).map(e=>[e.user_id,e.email]));
-  const mail=(uid,fb)=>{
-    const e=emailMap[uid]||fb;
+  const mail=uid=>{
+    const e=emailMap[uid];
     return e?`<a href="mailto:${esc(e)}" style="color:var(--lane);font-weight:700">${esc(e)}</a>`
             :`<span style="color:var(--ink-soft)">${emErr?"—（admin_emails.sql 未実行）":"—"}</span>`;
   };
   $("#adminStudents").innerHTML=(sts||[]).map(s=>`<tr>
     <td><b>${esc(s.name)}</b><br><small style="color:var(--ink-soft)">${esc(s.school||"")}</small></td>
     <td>${s.category==="hs"?"高校生":"18歳以上"}</td><td>${esc(s.sport)}</td>
-    <td style="font-size:12px">${mail(s.user_id,s.email)}</td>
+    <td style="font-size:12px">${mail(s.user_id)}</td>
     <td>${s.category==="hs"?selHtml(CONSENT,s.parent_consent,"setConsent",s.id):"—"}</td>
     <td>${selHtml(ST_STU,s.status,"setStuStatus",s.id)}</td></tr>`).join("")||'<tr><td colspan="6">学生の登録はまだありません</td></tr>';
   $("#adminCompanies").innerHTML=(cos||[]).map(c=>`<tr>
     <td><b>${esc(c.name)}</b><br><small style="color:var(--ink-soft)">${esc(c.industry||"")}</small></td>
     <td>${esc(c.person||"")}</td>
-    <td style="font-size:12px">${mail(c.user_id,c.email)}</td>
+    <td style="font-size:12px">${mail(c.user_id)}</td>
     <td>${esc(c.budget||"未定")}</td>
     <td>${selHtml(ST_CO,c.status,"setCoStatus",c.id)}</td></tr>`).join("")||'<tr><td colspan="5">企業の登録はまだありません</td></tr>';
   const stMap=Object.fromEntries((sts||[]).map(s=>[s.id,s]));
@@ -637,7 +712,7 @@ async function loadAdmin(){
   $("#adminInquiries").innerHTML=(iqs||[]).map(i=>{
     const st=stMap[i.student_id],co=coMap[i.company_user_id];
     return `<tr><td style="font-family:var(--mono);font-size:11px">${fmtTime(i.created_at)}</td>
-    <td><b>${co?esc(co.name):"—"}</b><br><small style="font-size:11px">${mail(i.company_user_id,co?co.email:"")}</small></td><td>${st?esc(st.name):"—"}<br><small style="color:var(--ink-soft)">${st?esc(st.sport):""}</small><br><small style="font-size:11px">${st?mail(st.user_id,st.email):"—"}</small></td>
+    <td><b>${co?esc(co.name):"—"}</b><br><small style="font-size:11px">${mail(i.company_user_id)}</small></td><td>${st?esc(st.name):"—"}<br><small style="color:var(--ink-soft)">${st?esc(st.sport):""}</small><br><small style="font-size:11px">${st?mail(st.user_id):"—"}</small></td>
     <td>${esc(i.budget||"未定")}</td><td style="max-width:260px;font-size:12px;color:var(--ink-soft)">${esc(i.message||"—")}</td>
     <td>${selHtml(ST_IQ,i.status,"setIqStatus",i.id)}</td></tr>`;
   }).join("")||'<tr><td colspan="6">支援相談はまだありません</td></tr>';

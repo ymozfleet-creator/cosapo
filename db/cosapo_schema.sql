@@ -37,12 +37,13 @@ $$;
 
 create policy "profiles: read own or admin" on public.profiles
   for select using (auth.uid() = id or public.is_admin());
+create policy "profiles: insert own" on public.profiles
+  for insert with check (auth.uid() = id and role in ('student','company'));
 
 -- ---------- 2. 学生 ----------
 create table public.students (
   id bigint generated always as identity primary key,
   user_id uuid not null unique references auth.users(id) on delete cascade,
-  email text,                                                 -- 事務局の仲介連絡用
   name text not null,
   kana text,
   category text not null check (category in ('univ','hs')),   -- univ=18歳以上 / hs=高校生
@@ -59,6 +60,11 @@ alter table public.students enable row level security;
 
 -- 野球の登録をDBレベルでも遮断（画面のポカヨケの二重化）
 alter table public.students add constraint no_baseball check (sport not like '%野球%');
+-- URLスキーム制約（javascript:等の混入をDBレベルでも遮断）と文字数上限
+alter table public.students add constraint video_url_scheme
+  check (video_url is null or video_url = '' or video_url ~* '^https?://');
+alter table public.students add constraint appeal_len   check (appeal   is null or char_length(appeal)   <= 2000);
+alter table public.students add constraint training_len check (training is null or char_length(training) <= 2000);
 
 -- 閲覧：本人／運営／承認済み企業（かつ学生が公開中のみ）
 create policy "students: select" on public.students for select using (
@@ -109,7 +115,8 @@ create table public.student_records (
 create table public.student_sns (
   id bigint generated always as identity primary key,
   student_id bigint not null references public.students(id) on delete cascade,
-  type text not null, url text not null
+  type text not null,
+  url text not null constraint sns_url_scheme check (url ~* '^https?://')
 );
 alter table public.student_records enable row level security;
 alter table public.student_sns enable row level security;
@@ -135,7 +142,6 @@ create policy "sns: owner write" on public.student_sns for all using (
 create table public.companies (
   id bigint generated always as identity primary key,
   user_id uuid not null unique references auth.users(id) on delete cascade,
-  email text,                                                 -- 事務局の仲介連絡用
   name text not null,
   industry text, address text, url text, person text,
   budget text, purpose text, interest text,
@@ -236,7 +242,7 @@ create policy "audit: admin read" on public.audit_logs
   for select using (public.is_admin());
 
 -- ---------- 9. ストレージ（顔写真） ----------
-insert into storage.buckets (id, name, public) values ('photos','photos', true)
+insert into storage.buckets (id, name, public) values ('photos','photos', false)
 on conflict (id) do nothing;
 
 create policy "photos: upload to own folder" on storage.objects
@@ -245,9 +251,9 @@ create policy "photos: upload to own folder" on storage.objects
 create policy "photos: update own" on storage.objects
   for update to authenticated
   using (bucket_id = 'photos' and (storage.foldername(name))[1] = auth.uid()::text);
-create policy "photos: public read" on storage.objects
-  for select using (bucket_id = 'photos');
--- 注：P1では公開バケット。P3で非公開化＋署名付きURL（審査前の写真を外部から見えなくする）を推奨
+create policy "photos: authenticated read" on storage.objects
+  for select to authenticated using (bucket_id = 'photos');
+-- 非公開バケット：URLを知っていても未ログインでは閲覧不可。アプリが署名付きURL（1時間有効）を発行して表示
 
 -- ---------- 10. インデックス ----------
 create index idx_students_status on public.students(status);
@@ -265,6 +271,5 @@ create index idx_checks_company on public.checks(company_user_id);
 
 -- ============================================================
 -- 【既にv1.0を実行済みのDB向け 移行SQL】（新規構築の場合は不要）
--- alter table public.students  add column if not exists email text;
--- alter table public.companies add column if not exists email text;
+-- 
 -- ============================================================
